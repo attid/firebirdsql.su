@@ -1,15 +1,59 @@
 ---
-title: "CONTAINING"
+title: "CONTAINING в Firebird: поиск подстроки без учёта регистра"
 old_id: containing
 section: glossary
 type: term
+updated: "2026-12-28"
 firebird:
   since: 
   until: 
   deprecated: false
 ---
 
-# CONTAINING
+# CONTAINING в Firebird
+
+`CONTAINING` ищет подстроку в строке, не различая регистр: `'сидор'` найдёт и
+«Сидоров», и «СИДОРЕНКО». Работает как `LIKE` с масками по краям, только без
+самих масок и без различения регистра.
+
+## Пример с выводом
+
+```sql
+WITH sotrudnik (full_fio_name) AS (
+  SELECT 'Сидоров Иван'   FROM RDB$DATABASE UNION ALL
+  SELECT 'СИДОРЕНКО Пётр' FROM RDB$DATABASE UNION ALL
+  SELECT 'Иванова Анна'   FROM RDB$DATABASE
+)
+SELECT full_fio_name
+FROM sotrudnik
+WHERE full_fio_name CONTAINING 'сидор';
+```
+
+| FULL_FIO_NAME |
+|---|
+| Сидоров Иван |
+| СИДОРЕНКО Пётр |
+
+Искомая строка набрана строчными — найдены прописные. Тот же запрос с тремя
+другими условиями:
+
+| Условие в `WHERE` | Результат |
+|---|---|
+| `full_fio_name LIKE 'сидор%'` | ничего: `LIKE` различает регистр |
+| `full_fio_name CONTAINING 'ИВАНОВ'` | Иванова Анна |
+| `full_fio_name NOT CONTAINING 'Сидор'` | Иванова Анна |
+
+## Когда применять и подводные камни
+
+- **Регистр игнорируется всегда.** Для сравнения, где он важен (коды,
+  артикулы, логины), нужен [LIKE](/like/).
+- **`%` и `_` — обычные символы, а не маски.** `CONTAINING '50%'` ищет
+  буквальную подстроку «50%»: найдёт «скидка 50%», а «скидка 50» — нет.
+- **Поиск в середине строки не использует индекс.** `CONTAINING 'сидор'` даёт
+  план `NATURAL` — чтение всей таблицы, тогда как `STARTING WITH 'Сидоров'` и
+  `LIKE 'Сидоров%'` идут по индексу. На больших таблицах сначала сужайте
+  выборку другими условиями.
+- **Работает и в PSQL**: `IF (name CONTAINING 'иванов') THEN …`
 
 ## Версии сервера
 | 0.9 | 1.0 | 1.5.3 | 1.5.4 | 1.5.5 | 2.0 | 2.0.3 | 2.0.4 | 2.1 | 2.5 | 3.0 |
@@ -17,24 +61,24 @@ firebird:
 | Да | Да | Да | Да | Да | Да | Да | Да | Да | Да | Да |
 
 ## Формат
-<переменая> [NOT] CONTAINING <значение>
+<переменная> [NOT] CONTAINING <значение>
 
 ## Описание
-Поиск строки содержащей text (аналог [LIKE](/like/) '%text%'). 
+Поиск строки содержащей text (аналог [LIKE](/like/) '%text%').
 В отличие от [LIKE](/like/) результат не зависит от регистра
 
 ## Пример
 1. Найти в таблице всех "Сидоров"
 ```sql
-  SELECT S.* 
-  FROM   sotrudnik S 
+  SELECT S.*
+  FROM   sotrudnik S
   WHERE  (S.full_fio_name CONTAINING 'Сидоров')
 ```
 
 2.Исключить из набора данных всех "Сидоров", "Сидоренко", "Сидоридзе", "Сидорбаев"
 ```sql
-  SELECT S.* 
-  FROM   sotrudnik S 
+  SELECT S.*
+  FROM   sotrudnik S
   WHERE  (S.full_fio_name NOT CONTAINING 'Сидор')
 ```
 

@@ -1,16 +1,103 @@
 ---
-title: "LISTAGG"
+title: "LISTAGG в Firebird 6.0 и LIST в 5.0: строка из значений группы"
 old_id: listagg
 section: glossary
 type: term
 date: "2026-09-24"
+updated: "2026-12-28"
 firebird:
   since: "6.0"
   until: 
   deprecated: false
 ---
 
-# LISTAGG
+# LISTAGG в Firebird 6.0 и LIST в 5.0
+
+`LISTAGG` склеивает все значения группы в одну строку через заданный
+разделитель — получается «Игрок; Бедные люди». Порядок значений задаётся
+отдельным предложением `WITHIN GROUP`, о нём ниже. Функция появилась только в Firebird 6.0; в 5.0 и более старых
+версиях её нет, там ту же задачу решает `LIST()`.
+
+## Примеры с выводом
+
+Данные — пять строк: четыре книги и одна статья.
+
+```sql
+CREATE TABLE gr_work (work_type VARCHAR(20), display_name VARCHAR(40));
+INSERT INTO gr_work VALUES ('книга', 'Бедные люди');
+INSERT INTO gr_work VALUES ('книга', 'Игрок');
+INSERT INTO gr_work VALUES ('книга', 'Игрок');
+INSERT INTO gr_work VALUES ('книга', 'Записки из подполья');
+INSERT INTO gr_work VALUES ('статья', 'Дядюшкин сон');
+```
+
+**Список в алфавитном порядке** (Firebird 6.0):
+
+```sql
+SELECT LISTAGG(display_name, '; ') WITHIN GROUP (ORDER BY display_name) AS works
+FROM gr_work;
+```
+
+```
+Бедные люди; Дядюшкин сон; Записки из подполья; Игрок; Игрок
+```
+
+**По группам, в обратном порядке:**
+
+```sql
+SELECT work_type,
+       LISTAGG(display_name, '; ') WITHIN GROUP (ORDER BY display_name DESC) AS works
+FROM gr_work
+GROUP BY work_type;
+```
+
+| WORK_TYPE | WORKS |
+|---|---|
+| книга | Игрок; Игрок; Записки из подполья; Бедные люди |
+| статья | Дядюшкин сон |
+
+**Без повторов и с другим разделителем:**
+
+```sql
+SELECT LISTAGG(DISTINCT display_name, ' | ') WITHIN GROUP (ORDER BY display_name) AS works
+FROM gr_work
+WHERE work_type = 'книга';
+```
+
+```
+Бедные люди | Записки из подполья | Игрок
+```
+
+**То же на Firebird 5.0 и младше — через `LIST()`.** Сортировки у `LIST`
+нет, поэтому порядок задают во вложенном запросе:
+
+```sql
+SELECT LIST(display_name, '; ') AS works
+FROM (SELECT display_name
+      FROM gr_work
+      WHERE work_type = 'книга'
+      ORDER BY display_name);
+```
+
+```
+Бедные люди; Записки из подполья; Игрок; Игрок
+```
+
+## Подводные камни
+
+- **Версия.** На Firebird 5.0 и старше запрос с `LISTAGG(…) WITHIN GROUP (…)`
+  падает с ошибкой «Dynamic SQL Error: Token unknown — GROUP» (SQLCODE -104) —
+  используйте `LIST()`. В Firebird 6.0 `LIST` остался синонимом, старый код
+  не сломается.
+- **Без `WITHIN GROUP` порядок не определён**: строки склеятся в том порядке,
+  в каком их прочитал сервер. У `LIST()` сортируйте во вложенном запросе, как
+  выше.
+- **Результат — текстовый `BLOB`**, а не `VARCHAR`: длина не ограничена
+  32 765 байтами, а в isql значение печатается в две строки — сначала
+  идентификатор BLOB вроде `0:1`, под ним содержимое.
+- **`NULL` пропускаются, пустая группа даёт `NULL`** — оберните в
+  [COALESCE](/coalesce/), если нужна пустая строка.
+- `DISTINCT` не действует, если выражение — `BLOB`.
 
 ## Версии сервера
 | 2.5 | 3.0 | 4.0 | 5.0 | 6.0 |
@@ -41,26 +128,8 @@ LISTAGG([ALL] expression [, separator])
 
 Функция появилась в Firebird 6.0 — версия в разработке, доступны снапшот-сборки.
 
-## Пример
-Список в алфавитном порядке с заданным разделителем:
-
-```sql
-SELECT LISTAGG(display_name, '; ') WITHIN GROUP (ORDER BY display_name)
-FROM GR_WORK;
-```
-
-Группировка с сортировкой по убыванию:
-
-```sql
-SELECT
-  work_type,
-  LISTAGG(display_name, '; ') WITHIN GROUP (ORDER BY display_name DESC) AS works
-FROM GR_WORK
-GROUP BY work_type;
-```
-
 ## См. также
-[COALESCE](/coalesce/), [Встроенные функции по группам](/vstroennye_funkcii_po_gruppam/)
+[LIST()](/list/), [COALESCE](/coalesce/), [Встроенные функции по группам](/vstroennye_funkcii_po_gruppam/)
 
 ## Источник
 Руководство по языку SQL СУБД Firebird 6.0 (sim1984 / ibase.ru, Public Documentation License)
