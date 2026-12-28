@@ -2,10 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 // Прямые ссылки на официальные бинарники с GitHub-релизов FirebirdSQL/firebird.
-// Имена файлов и размеры сверены с GitHub API 2026-11-03, ссылки проверены HEAD-запросами.
+// Имена файлов и размеры сверены с GitHub API 2026-12-28, ссылки проверены HEAD-запросами.
 // При выходе новых суб-релизов обновить вручную и поправить дату проверки.
 
 const G = "https://github.com/FirebirdSQL/firebird/releases/download";
+const RN = "https://www.firebirdsql.org/file/documentation/release_notes";
 
 type File = { label: string; file: string; size: string; note?: string };
 type Branch = {
@@ -14,52 +15,55 @@ type Branch = {
   status: string;
   desc: string;
   files: File[];
+  notes?: string;
 };
 
 const branches: Branch[] = [
   {
-    ver: "Firebird 5.0.4",
-    tag: "v5.0.4",
+    ver: "Firebird 5.0.5",
+    tag: "v5.0.5",
     status: "Актуальная стабильная ветка",
-    desc: "Рекомендуется для новых проектов: существенно переработан оптимизатор, ускорены соединения и массовые операции. Релиз от 17.04.2026.",
+    desc: "Рекомендуется для новых проектов: существенно переработан оптимизатор, ускорены соединения и массовые операции. Релиз от 25.12.2026 — релиз безопасности: закрыто 42 уязвимости, среди них обход SRP-аутентификации, побег из песочницы UDR и переполнение буфера с возможностью удалённого выполнения кода; обновитесь с 5.0.4. Сборки для Intel Mac в этом релизе нет — последняя для Intel остаётся 5.0.4.",
+    notes: `${RN}/Firebird-5.0.5-ReleaseNotes.pdf`,
     files: [
-      { label: "Windows 64-bit, установщик", file: "Firebird-5.0.4.1812-0-windows-x64.exe", size: "25 МБ" },
-      { label: "Windows 64-bit, zip-архив", file: "Firebird-5.0.4.1812-0-windows-x64.zip", size: "24 МБ", note: "без установки, вручную или embedded" },
-      { label: "Windows 32-bit, установщик", file: "Firebird-5.0.4.1812-0-windows-x86.exe", size: "14 МБ" },
-      { label: "Linux 64-bit, tar.gz", file: "Firebird-5.0.4.1812-0-linux-x64.tar.gz", size: "17 МБ" },
-      { label: "macOS Intel, pkg", file: "Firebird-5.0.4.1812-0-macos-x64.pkg", size: "26 МБ" },
-      { label: "macOS Apple Silicon, pkg", file: "Firebird-5.0.4.1812-0-macos-arm64.pkg", size: "26 МБ" },
+      { label: "Windows 64-bit, установщик", file: "Firebird-5.0.5.2084-0-windows-x64.exe", size: "25 МБ" },
+      { label: "Windows 64-bit, zip-архив", file: "Firebird-5.0.5.2084-0-windows-x64.zip", size: "24 МБ", note: "без установки, вручную или embedded" },
+      { label: "Windows 32-bit, установщик", file: "Firebird-5.0.5.2084-0-windows-x86.exe", size: "14 МБ" },
+      { label: "Linux 64-bit, tar.gz", file: "Firebird-5.0.5.2084-0-linux-x64.tar.gz", size: "17 МБ" },
+      { label: "macOS Apple Silicon, pkg", file: "Firebird-5.0.5.2084-0-macos-arm64.pkg", size: "26 МБ" },
     ],
   },
   {
-    ver: "Firebird 4.0.7",
-    tag: "v4.0.7",
+    ver: "Firebird 4.0.8",
+    tag: "v4.0.8",
     status: "Поддерживаемая ветка",
-    desc: "Оконные функции, PSQL-пакеты, тип BOOLEAN, расширенные таймстампы. Обновления безопасности выходят. Релиз от 17.04.2026.",
+    desc: "Оконные функции, PSQL-пакеты, тип BOOLEAN, расширенные таймстампы. Обновления безопасности выходят. Релиз от 28.12.2026: 75 исправлений, в том числе 37 уязвимостей — обновитесь с 4.0.7.",
+    notes: `${RN}/Firebird-4.0.8-ReleaseNotes.pdf`,
     files: [
-      { label: "Windows 64-bit, установщик", file: "Firebird-4.0.7.3271-0-x64.exe", size: "25 МБ" },
-      { label: "Windows 64-bit, zip-архив", file: "Firebird-4.0.7.3271-0-x64.zip", size: "23 МБ", note: "без установки, вручную или embedded" },
-      { label: "Windows 32-bit, установщик", file: "Firebird-4.0.7.3271-0-Win32.exe", size: "15 МБ" },
-      { label: "Linux 64-bit, tar.gz", file: "Firebird-4.0.7.3271-0.amd64.tar.gz", size: "19 МБ" },
+      { label: "Windows 64-bit, установщик", file: "Firebird-4.0.8.3400-0-x64.exe", size: "25 МБ" },
+      { label: "Windows 64-bit, zip-архив", file: "Firebird-4.0.8.3400-0-x64.zip", size: "23 МБ", note: "без установки, вручную или embedded" },
+      { label: "Windows 32-bit, установщик", file: "Firebird-4.0.8.3400-0-Win32.exe", size: "15 МБ" },
+      { label: "Linux 64-bit, tar.gz", file: "Firebird-4.0.8.3400-0.amd64.tar.gz", size: "19 МБ" },
     ],
   },
   {
-    ver: "Firebird 3.0.14",
-    tag: "v3.0.14",
+    ver: "Firebird 3.0.15",
+    tag: "v3.0.15",
     status: "Legacy, минимальная поддержка",
-    desc: "Если вы всё ещё на 3.0 — планируйте переход на 5.x. Релиз от 17.04.2026.",
+    desc: "Если вы всё ещё на 3.0 — планируйте переход на 5.x. Релиз от 28.12.2026: 39 исправлений, в том числе 20 уязвимостей — обновитесь с 3.0.14.",
+    notes: `${RN}/Firebird-3.0.15-ReleaseNotes.pdf`,
     files: [
-      { label: "Windows 64-bit, установщик", file: "Firebird-3.0.14.33856-0-x64.exe", size: "10 МБ" },
-      { label: "Windows 64-bit, zip-архив", file: "Firebird-3.0.14.33856-0-x64.zip", size: "13 МБ", note: "без установки, вручную или embedded" },
-      { label: "Windows 32-bit, установщик", file: "Firebird-3.0.14.33856-0-Win32.exe", size: "7 МБ" },
-      { label: "Linux 64-bit, tar.gz", file: "Firebird-3.0.14.33856-0.amd64.tar.gz", size: "8 МБ" },
+      { label: "Windows 64-bit, установщик", file: "Firebird-3.0.15.33940-0-x64.exe", size: "10 МБ" },
+      { label: "Windows 64-bit, zip-архив", file: "Firebird-3.0.15.33940-0-x64.zip", size: "13 МБ", note: "без установки, вручную или embedded" },
+      { label: "Windows 32-bit, установщик", file: "Firebird-3.0.15.33940-0-Win32.exe", size: "7 МБ" },
+      { label: "Linux 64-bit, tar.gz", file: "Firebird-3.0.15.33940-0.amd64.tar.gz", size: "8 МБ" },
     ],
   },
   {
     ver: "Firebird 2.5.9",
     tag: "R2_5_9",
     status: "Legacy, официальная поддержка давно закончилась",
-    desc: "Держится только ради старых проектов, включая связки с 1С. Не для новых установок: исправлений безопасности больше не выходит.",
+    desc: "Держится только ради старых проектов, включая связки с 1С. Не для новых установок: исправлений безопасности больше не выходит — после 2.5.9 новых сборок не было, декабрьские исправления 2026 года в неё не попали.",
     files: [
       { label: "Windows 64-bit, установщик", file: "Firebird-2.5.9.27139_0_x64.exe", size: "9 МБ" },
       { label: "Windows 32-bit, установщик", file: "Firebird-2.5.9.27139_0_Win32.exe", size: "6 МБ" },
@@ -72,14 +76,24 @@ const branches: Branch[] = [
 
 <BaseLayout
   title="Скачать Firebird"
-  description="Скачать Firebird по прямым ссылкам: официальные установщики Windows, Linux и macOS с GitHub-релизов проекта. Firebird 5.0.4, 4.0.7, 3.0.14, 2.5.9 — клик по ссылке и файл качается сразу."
+  description="Скачать Firebird по прямым ссылкам: официальные установщики Windows, Linux и macOS с GitHub-релизов проекта. Firebird 5.0.5, 4.0.8, 3.0.15, 2.5.9 — клик по ссылке и файл качается сразу."
 >
   <article class="doc-content">
     <h1>Скачать Firebird</h1>
+    <blockquote>
+      <p>
+        <strong>Релизы безопасности.</strong> 25 и 28 декабря 2026 года вышли
+        Firebird 5.0.5, 4.0.8 и 3.0.15: закрыты десятки уязвимостей — в 5.0.5
+        их 42, включая обход SRP-аутентификации, побег из песочницы UDR и
+        переполнение буфера с возможностью удалённого выполнения кода. Если у
+        вас 5.0.4, 4.0.7 или 3.0.14 — обновитесь, не откладывая.
+        <a href="https://firebirdsql.org/en/news/firebird-2026-12-releases/" rel="noopener">Анонс проекта</a>.
+      </p>
+    </blockquote>
     <p>
       Прямые ссылки на официальные бинарники из <strong>GitHub-релизов проекта
       Firebird</strong>: клик по ссылке — и файл качается сразу, без переходов
-      на промежуточные сайты. Ссылки проверены 3 ноября 2026 года; если вышла
+      на промежуточные сайты. Ссылки проверены 28 декабря 2026 года; если вышла
       более свежая версия, все релизы всегда лежат в
       <a href="https://github.com/FirebirdSQL/firebird/releases" rel="noopener">
       официальном репозитории</a>.
@@ -93,6 +107,12 @@ const branches: Branch[] = [
           <a href={`https://github.com/FirebirdSQL/firebird/releases/tag/${b.tag}`} rel="noopener">
             Все файлы этого релиза →
           </a>
+          {b.notes && (
+            <>
+              {" · "}
+              <a href={b.notes} rel="noopener">Release notes (PDF)</a>
+            </>
+          )}
         </p>
         <table>
           <thead>
